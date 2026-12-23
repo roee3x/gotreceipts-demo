@@ -11,3 +11,7 @@ def test_spaces_around_a_name_are_left_out() -> None:
 
 def test_no_name_greets_everybody() -> None:
     assert greeting("") == "Hello, everybody."
+
+
+def test_capitals_in_a_name_are_kept() -> None:
+    assert greeting("ADA") == "Hello, ADA."
