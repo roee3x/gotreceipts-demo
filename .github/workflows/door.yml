@@ -1,0 +1,66 @@
+name: Door
+
+# Asks one question about every pull request: does its commit have what the target branch
+# asks for? That is a record of the gate at the level of that branch, and a signed approval
+# where the policy asks for one.
+#
+# The trigger is "pull_request_target". GitHub takes a workflow of that kind from the
+# default branch, never from the pull request. So a pull request cannot change the door
+# that judges it.
+#
+# Nothing of the pull request is checked out, and nothing of it is run. Its commit is
+# downloaded and read, as data.
+#
+# "edited" is in the list because the target branch of a pull request can be changed after
+# it was opened, and the answer of the door depends on the target.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+# The workflow can read the code and nothing else.
+permissions:
+  contents: read
+
+# A newer run for the same pull request stops the older one.
+concurrency:
+  group: door-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  door:
+    name: Door (record and approval)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The whole history, because the door compares the commit with the target branch.
+      - name: Check out the default branch, with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Install the tool, at one fixed version
+        run: npm install --global gotreceipts@0.5.0
+
+      # The values come in through the environment, and are never written into the
+      # command itself: a branch name is text that someone else chose.
+      - name: Download the commit of the pull request, as data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+
+      - name: Fetch the records and approvals of the commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gotreceipts fetch "$HEAD_SHA"
+
+      - name: Ask the door
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: gotreceipts verify "$HEAD_SHA" --for "$BASE_REF"
