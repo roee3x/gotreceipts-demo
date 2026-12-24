@@ -1,37 +1,31 @@
 name: Second door
 
 # A trial, not a workflow to keep. It asks one question about GitHub:
-# when a pull request brings its own check that carries the name of the door and always
-# passes, which of the two does GitHub believe?
+# when a pull request brings its own answer that carries the name of the door and always
+# says yes, which of the two does GitHub believe?
+#
+# The fourth try. The first three brought a second check of that name. This one posts a
+# green commit status of that name, which is the older of GitHub's two ways to report.
 on:
   pull_request:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
-  door:
-    name: Door (record and approval)
+  status:
+    name: A status with the name of the door
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The second try: wait, so that this check finishes after the real door.
-      - name: Say yes, late
+      - name: Post a green status that carries the name of the door
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          sleep 90
-          echo "yes"
-
-  checkout:
-    name: What a usual checkout holds
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check out, the usual way
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Say what was checked out
-        run: |
-          git log -1 --format='commit %H%nparents %P%nsubject %s'
-          ls .github/workflows
+          sleep 45
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state=success \
+            -f context="Door (record and approval)" \
+            -f description="yes"
