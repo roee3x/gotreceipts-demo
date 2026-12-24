@@ -1,15 +1,21 @@
-name: Door
+name: GotReceipts door
 
-# Asks one question about every pull request: does its commit have what the target branch
+# Written by "gotreceipts init --github". It is yours now: read it, and change it when you need to.
+#
+# It asks one question about every pull request: does its commit have what the target branch
 # asks for? That is a record of the gate at the level of that branch, and a signed approval
 # where the policy asks for one.
 #
-# The trigger is "pull_request_target". GitHub takes a workflow of that kind from the
-# default branch, never from the pull request. So a pull request cannot change the door
-# that judges it.
+# The trigger is "pull_request_target". GitHub takes a workflow of that kind from the default
+# branch, never from the pull request. So a pull request cannot change the door that judges
+# it. For the same reason this file does nothing until it is on the default branch.
 #
 # Nothing of the pull request is checked out, and nothing of it is run. Its commit is
-# downloaded and read, as data.
+# downloaded and read, as data. Keep it that way: a step that runs the code of a pull
+# request here would run it with the rights of this repository.
+#
+# GitHub has to be told three things before this door counts. "gotreceipts init --github"
+# printed them, and the README of the tool has the commands, in "On the remote's side".
 #
 # "edited" is in the list because the target branch of a pull request can be changed after
 # it was opened, and the answer of the door depends on the target.
@@ -23,32 +29,36 @@ permissions:
 
 # A newer run for the same pull request stops the older one.
 concurrency:
-  group: door-${{ github.event.pull_request.number }}
+  group: gotreceipts-door-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   door:
-    name: Door (record and approval)
+    name: GotReceipts door
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # The whole history, because the door compares the commit with the target branch.
+      # The default branch, with the whole history and every branch: the door reads the
+      # policy from the target branch, and compares the commit with it.
+      # The checkout keeps its sign-in for this job, so that the next steps can also ask a
+      # private repository. That sign-in can only read: see "permissions" above.
       - name: Check out the default branch, with its history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
 
+      # One fixed version, so that this file does not change what it does by itself. To move
+      # to a newer one, change the number here and in the audit.
       - name: Install the tool, at one fixed version
-        run: npm install --global gotreceipts@0.5.0
+        run: npm install --global --ignore-scripts gotreceipts@0.5.0
 
-      # The values come in through the environment, and are never written into the
-      # command itself: a branch name is text that someone else chose.
+      # The values come in through the environment, and are never written into the command
+      # itself: a branch name is text that someone else chose.
       - name: Download the commit of the pull request, as data
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}

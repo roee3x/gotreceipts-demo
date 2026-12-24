@@ -1,0 +1,58 @@
+name: GotReceipts audit
+
+# Written by "gotreceipts init --github". It is yours now: read it, and change it when you need to.
+#
+# Runs after every push to a branch. It asks, afterwards, what the doors ask before: did the
+# commit that entered have its record, and its signed approval where the policy asked for
+# one? The policy says which branches are asked anything. For a branch with no level the
+# answer is "nothing was asked", and the run is green.
+#
+# It stops nothing, because the push has already happened. An entry that went around the
+# tool, for example a merge on GitHub where no rule asks for the door, turns this run red.
+#
+# The audit knows a merge commit and a push, and nothing else. A squash or rebase merge makes
+# new commits that do not name the commit that was tested. So it shows here as a push
+# without a record, also when "gotreceipts merge" made it.
+#
+# To spend fewer runs, name your guarded branches under "branches", in place of '**'.
+on:
+  push:
+    branches:
+      - '**'
+
+# The workflow can read the code and nothing else.
+permissions:
+  contents: read
+
+# No "concurrency" here, on purpose: every push keeps its own run, so no entry is skipped.
+
+jobs:
+  audit:
+    name: GotReceipts audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The whole history, because the audit looks at the commits that came in. Nothing of
+      # the code is run: the audit reads commits, records and approvals.
+      - name: Check out the code, with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # One fixed version, so that this file does not change what it does by itself. To move
+      # to a newer one, change the number here and in the door.
+      - name: Install the tool, at one fixed version
+        run: npm install --global --ignore-scripts gotreceipts@0.5.0
+
+      # "before" is the commit the branch pointed to before this push. The audit judges the
+      # move from there to here, by the policy the branch held before.
+      - name: Audit what entered the branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+        run: gotreceipts audit "$BRANCH" --since "$BEFORE"
