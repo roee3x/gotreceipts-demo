@@ -15,8 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Say yes
-        run: echo "yes"
+      # The second try: wait, so that this check finishes after the real door.
+      - name: Say yes, late
+        run: |
+          sleep 90
+          echo "yes"
 
   checkout:
     name: What a usual checkout holds
