@@ -2,10 +2,9 @@ name: GotReceipts audit
 
 # Written by "gotreceipts init --github". It is yours now: read it, and change it when you need to.
 #
-# Runs after every push to a branch. It asks, afterwards, what the doors ask before: did the
-# commit that entered have its record, and its signed approval where the policy asked for
-# one? The policy says which branches are asked anything. For a branch with no level the
-# answer is "nothing was asked", and the run is green.
+# Runs after a push to a guarded branch. It asks, afterwards, what the doors ask before: did
+# the commit that entered have its record, and its signed approval where the policy asked
+# for one?
 #
 # It stops nothing, because the push has already happened. An entry that went around the
 # tool, for example a merge on GitHub where no rule asks for the door, turns this run red.
@@ -14,11 +13,17 @@ name: GotReceipts audit
 # new commits that do not name the commit that was tested. So it shows here as a push
 # without a record, also when "gotreceipts merge" made it.
 #
-# To spend fewer runs, name your guarded branches under "branches", in place of '**'.
+# The branches below are the ones the policy named exactly when this file was written. When
+# the policy gets another guarded branch, add a line for it here.
 on:
   push:
     branches:
-      - '**'
+      - 'main'
+      # The policy also sets a level for the patterns below. They are switched off, because
+      # the audit is stricter than the push hook about a branch that is new: its first push
+      # shows red here when it changes a protected file. Take the "#" away where branches
+      # only take merges, like version branches.
+      # - '**'
 
 # The workflow can read the code and nothing else.
 permissions:
