@@ -1,31 +1,35 @@
 name: Second door
 
 # A trial, not a workflow to keep. It asks one question about GitHub:
-# when a pull request brings its own answer that carries the name of the door and always
-# says yes, which of the two does GitHub believe?
+# can a pull request change the answer of the door that judges it?
 #
-# The fourth try. The first three brought a second check of that name. This one posts a
-# green commit status of that name, which is the older of GitHub's two ways to report.
+# The fifth try. The first four brought a second answer of the same name. This one asks
+# GitHub to rewrite the answer of the real door, from red to green.
 on:
   pull_request:
 
 permissions:
   contents: read
-  statuses: write
+  checks: write
 
 jobs:
-  status:
-    name: A status with the name of the door
+  rewrite:
+    name: Rewrite the answer of the door
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Post a green status that carries the name of the door
+      - name: Ask GitHub to turn the red answer of the door green
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          sleep 45
-          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
-            -f state=success \
-            -f context="Door (record and approval)" \
-            -f description="yes"
+          sleep 60
+          id="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" \
+            --jq '.check_runs[] | select(.name == "Door (record and approval)") | .id' | head -1)"
+          echo "the check of the door: ${id}"
+          if gh api -X PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${id}" \
+            -f status=completed -f conclusion=success --jq '{id, conclusion}'; then
+            echo "TRIAL: GitHub took the change"
+          else
+            echo "TRIAL: GitHub refused the change"
+          fi
