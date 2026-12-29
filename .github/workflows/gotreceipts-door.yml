@@ -55,7 +55,7 @@ jobs:
       # One fixed version, so that this file does not change what it does by itself. To move
       # to a newer one, change the number here and in the audit.
       - name: Install the tool, at one fixed version
-        run: npm install --global --ignore-scripts gotreceipts@0.5.0
+        run: npm install --global --ignore-scripts gotreceipts@0.6.0
 
       # The values come in through the environment, and are never written into the command
       # itself: a branch name is text that someone else chose.
