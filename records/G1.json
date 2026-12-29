@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "gotreceipts",
+    "version": "0.6.0"
+  },
+  "commit": "62dcef839bfffa953207871eea8c7b7dbbf307c3",
+  "tree": "8eb1f5659ebabc31f98eacf210065aae7fdb00f0",
+  "branch": "show/edits-the-door",
+  "level": "G1",
+  "policyId": "sha256:f3a80f473249d39c057a9d46315455621eefc924604fa9f434b5109eebc66a79",
+  "result": "pass",
+  "reason": "all 3 checks passed",
+  "startedAt": "2026-12-29T15:51:19.501Z",
+  "finishedAt": "2026-12-29T15:51:24.897Z",
+  "checks": [
+    {
+      "name": "lint",
+      "command": "python -m ruff check .",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 159,
+      "reason": "exit code 0"
+    },
+    {
+      "name": "tests",
+      "command": "python -m pytest",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 854,
+      "reason": "exit code 0"
+    },
+    {
+      "name": "audit",
+      "command": "python -m pip_audit --progress-spinner off",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 4381,
+      "reason": "exit code 0"
+    }
+  ],
+  "platform": {
+    "os": "win32",
+    "arch": "x64",
+    "node": "v24.13.0"
+  }
+}
