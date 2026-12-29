@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "gotreceipts",
+    "version": "0.6.0"
+  },
+  "commit": "90205c59b5848b3122ac4f5850930962f0f685bc",
+  "tree": "352f87e6de2210dc90c72bcbe279bbb7a2a8f53b",
+  "branch": "docs/the-show-pieces",
+  "level": "G1",
+  "policyId": "sha256:f3a80f473249d39c057a9d46315455621eefc924604fa9f434b5109eebc66a79",
+  "result": "pass",
+  "reason": "all 3 checks passed",
+  "startedAt": "2026-12-29T15:56:09.380Z",
+  "finishedAt": "2026-12-29T15:56:11.289Z",
+  "checks": [
+    {
+      "name": "lint",
+      "command": "python -m ruff check .",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 135,
+      "reason": "exit code 0"
+    },
+    {
+      "name": "tests",
+      "command": "python -m pytest",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 632,
+      "reason": "exit code 0"
+    },
+    {
+      "name": "audit",
+      "command": "python -m pip_audit --progress-spinner off",
+      "status": "pass",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 1141,
+      "reason": "exit code 0"
+    }
+  ],
+  "platform": {
+    "os": "win32",
+    "arch": "x64",
+    "node": "v24.13.0"
+  }
+}
